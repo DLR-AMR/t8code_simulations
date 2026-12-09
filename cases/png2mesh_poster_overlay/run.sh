@@ -17,15 +17,17 @@ export CASE_INSTALL_DIR=$CASE_DIR/install
 export CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }-DOMPI_SKIP_MPICXX"
 
 # ---- parameters (can be overridden via environment) -----------------------
-INPUT_IMAGE=${INPUT_IMAGE:-$CASE_DIR/input/nie-39921-dz_schwarz-matt_841x1189-cm-a0.webp}
-NAME=${NAME:-nielsen_poster}
-IMAGE_SIZE=${IMAGE_SIZE:-2048}         # input is resampled to IMAGE_SIZE^2 pixels
+# By default a dummy poster with the t8code logo is generated. Set INPUT_IMAGE
+# to use an own image instead (resampled with ImageMagick).
+INPUT_IMAGE=${INPUT_IMAGE:-}
+NAME=${NAME:-t8code_poster}
+IMAGE_SIZE=${IMAGE_SIZE:-2048}         # poster/image size: IMAGE_SIZE^2 pixels
 EDGE_THRESHOLD=${EDGE_THRESHOLD:-60}   # local r+g+b contrast that counts as an edge
 EDGE_RADIUS=${EDGE_RADIUS:-1}          # edge thickness in pixels
 MAXLEVEL=${MAXLEVEL:-9}                # 9: 4px cells on a 2048px image
 NP=${NP:-4}
 RESOLUTION=${RESOLUTION:-4096}         # width of the rendered overlay in pixels
-CROP=${CROP:-"0.13 0.87 0.0 1.0"}      # visible region in unit-square coordinates
+CROP=${CROP:-"0.14 0.86 0.0 1.0"}      # visible region in unit-square coordinates
 # Folder containing pvpython and pvbatch (ParaView >= 5.13). Set by
 # prepare_on_teamserver.sh on the teamserver; otherwise taken from PATH.
 if [ -z "${PARAVIEW_BIN:-}" ]; then
@@ -63,15 +65,17 @@ PNG2MESH=$CASE_DIR/libs/png2mesh-build/png2mesh_demo
 cd $CASE_DIR
 
 log_msg "\n##################################################"
-log_msg "### Step 3: Prepare image and edge map"
+log_msg "### Step 3: Prepare poster image and edge map"
 log_msg "##################################################\n"
-if [ ! -f "$INPUT_IMAGE" ]; then
-  echo "Error: input image '$INPUT_IMAGE' not found. See README.md."
-  exit 1
-fi
 mkdir -p output && cd output
-# Resample to a square power-of-two image (ImageMagick, Lanczos filter).
-convert "$INPUT_IMAGE" -alpha off -filter Lanczos -resize "${IMAGE_SIZE}x${IMAGE_SIZE}" ${NAME}.png
+if [ -z "$INPUT_IMAGE" ]; then
+  # Dummy poster: t8code logo (from the fetched t8code sources), title, black band.
+  "$PARAVIEW_BIN/pvpython" $CASE_DIR/scripts/make_dummy_poster.py \
+    $CASE_DIR/libs/t8code-src/t8code_logo.png ${NAME}.png --size $IMAGE_SIZE 2>&1 | grep -v "library ABI"
+else
+  # Own image: resample to a square image (ImageMagick, Lanczos filter).
+  convert "$INPUT_IMAGE" -alpha off -filter Lanczos -resize "${IMAGE_SIZE}x${IMAGE_SIZE}" ${NAME}.png
+fi
 # Black-on-white map of all color boundaries; png2mesh refines at its black pixels.
 "$PARAVIEW_BIN/pvpython" $CASE_DIR/scripts/make_edge_map.py ${NAME}.png ${NAME}_edges.png \
   --mode gradient --threshold $EDGE_THRESHOLD --radius $EDGE_RADIUS --blur 0 2>&1 | grep -v "library ABI"

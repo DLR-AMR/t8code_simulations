@@ -106,8 +106,10 @@ def main():
     out = np.full(img.shape[:2] + (3,), 255, dtype=np.uint8)
     out[edge] = 0
     write_png(args.output, out)
-    print(f"[edge_map] {edge.sum()} edge pixels of {edge.size} "
-          f"({100.0 * edge.mean():.2f}%), dark fraction {100.0 * dark.mean():.1f}%")
+    msg = f"[edge_map] {edge.sum()} edge pixels of {edge.size} ({100.0 * edge.mean():.2f}%)"
+    if args.mode == "dark":
+        msg += f", dark fraction {100.0 * dark.mean():.1f}%"
+    print(msg)
 
 
 if __name__ == "__main__":

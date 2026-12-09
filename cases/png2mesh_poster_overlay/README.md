@@ -4,6 +4,8 @@
 
 This case turns a poster image into adaptive t8code meshes. It then renders each mesh as a wireframe on top of the poster, for visualizations of adaptive mesh refinement.
 
+The case is self-contained: by default it generates a dummy A0-style poster ([scripts/make_dummy_poster.py](scripts/make_dummy_poster.py)) with the t8code logo (`t8code_logo.png` from the fetched t8code sources), a "t8code" title and a black bottom band. An own image can be used instead via `INPUT_IMAGE`.
+
 The mesh is refined along the *edges* of the poster's graphics (letters, logo, frame and bands), and stays coarse in uniform areas. To do this, the case first converts the image into a black-on-white edge map and passes that map to [png2mesh](https://github.com/dlr-amr/png2mesh). png2mesh refines every element that contains a dark pixel. Passing it the raw image would instead fill whole dark regions with the finest elements.
 
 Three meshes are produced:
@@ -16,7 +18,7 @@ Three meshes are produced:
 The `run.sh` script executes the following steps:
 1. Configure, build and install t8code.
 2. Configure and build png2mesh against the installed t8code.
-3. Resample the input image to 2048x2048 pixels (ImageMagick) and compute the edge map ([scripts/make_edge_map.py](scripts/make_edge_map.py), run with `pvpython`).
+3. Generate the 2048x2048 dummy poster (or resample `INPUT_IMAGE` with ImageMagick) and compute the edge map ([scripts/make_edge_map.py](scripts/make_edge_map.py), run with `pvpython`).
 4. For each element shape: run `png2mesh_demo` on the edge map (with 2:1 balance), then render the balanced mesh on top of the image ([scripts/render_overlay.py](scripts/render_overlay.py), run with `pvbatch`).
 5. List the rendered images.
 
@@ -25,11 +27,11 @@ The parameters at the top of `run.sh` can be overridden with environment variabl
 ## Output
 
 Each `output/<shape>/` folder (`quad`, `triangle`, `hybrid`) contains:
-* `nielsen_poster_<shape>_overlay.png`: the image with the mesh drawn on top (4096 px wide, cells colored by refinement level)
-* `nielsen_poster_<shape>_overlay.pvsm`: a ParaView state file for interactive adjustment (load it with ParaView 5.13)
+* `t8code_poster_<shape>_overlay.png`: the image with the mesh drawn on top (4096 px wide, cells colored by refinement level)
+* `t8code_poster_<shape>_overlay.pvsm`: a ParaView state file for interactive adjustment (load it with ParaView 5.13)
 * `t8_png_adapt_*.pvtu` / `t8_png_balance_*.pvtu`: the adapted and the 2:1 balanced mesh
 
-`output/nielsen_poster_edges.png` is the edge map that png2mesh received.
+`output/t8code_poster.png` is the generated poster, `output/t8code_poster_edges.png` the edge map that png2mesh received.
 
 ## Dependencies
 
@@ -37,10 +39,6 @@ Each `output/<shape>/` folder (`quad`, `triangle`, `hybrid`) contains:
 
 * `t8code` commit e90aa8f from `https://github.com/DLR-AMR/t8code.git`
 * `png2mesh` commit a522e4f from `https://github.com/dlr-amr/png2mesh.git`
-
-### Files
-
-* Input image `input/nie-39921-dz_schwarz-matt_841x1189-cm-a0.webp` (product image of a nielsen "Classic" A0 poster frame, 1000x1000 px). It is not downloaded automatically and has to be placed in `input/` by hand.
 
 ### Teamserver modules
 
@@ -52,7 +50,7 @@ Each `output/<shape>/` folder (`quad`, `triangle`, `hybrid`) contains:
 * C++ compiler supporting C++20
 * Ninja build system
 * PNG library development files
-* ImageMagick (`convert`) to read the `.webp` input
+* ImageMagick (`convert`), only when using an own image via `INPUT_IMAGE`
 * ParaView 5.13 (`pvpython`, `pvbatch`, including numpy), found via `PARAVIEW_BIN` or `PATH`. On the teamserver, `prepare_on_teamserver.sh` sets `PARAVIEW_BIN` to the spack ParaView 5.13.2 binaries, because the `paraview/5.13.2-*` module fails to load its adios2 dependency. ParaView 5.12.0-RC1 from the AMR modules crashes on this machine and should not be used.
 
 ## Usage
