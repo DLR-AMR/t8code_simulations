@@ -27,7 +27,7 @@ The parameters at the top of `run.sh` can be overridden with environment variabl
 ## Output
 
 Each `output/<shape>/` folder (`quad`, `triangle`, `hybrid`) contains:
-* `t8code_poster_<shape>_overlay.png`: the image with the mesh drawn on top (4096 px wide, cells colored by refinement level)
+* `t8code_poster_<shape>_overlay.png`: the image with the mesh drawn on top (4096 px wide; black mesh lines over light areas, white lines over dark areas. Other line colors via `--color level|solid` in `scripts/render_overlay.py`)
 * `t8code_poster_<shape>_overlay.pvsm`: a ParaView state file for interactive adjustment (load it with ParaView 5.13)
 * `t8_png_adapt_*.pvtu` / `t8_png_balance_*.pvtu`: the adapted and the 2:1 balanced mesh
 
