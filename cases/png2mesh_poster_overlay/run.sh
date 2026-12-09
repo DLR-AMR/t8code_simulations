@@ -73,8 +73,12 @@ if [ -z "$INPUT_IMAGE" ]; then
   "$PARAVIEW_BIN/pvpython" $CASE_DIR/scripts/make_dummy_poster.py \
     $CASE_DIR/libs/t8code-src/t8code_logo.png ${NAME}.png --size $IMAGE_SIZE 2>&1 | grep -v "library ABI"
 else
-  # Own image: resample to a square image (ImageMagick, Lanczos filter).
-  convert "$INPUT_IMAGE" -alpha off -filter Lanczos -resize "${IMAGE_SIZE}x${IMAGE_SIZE}" ${NAME}.png
+  # Own image (absolute or relative to the case folder): scale it to fit into
+  # IMAGE_SIZE^2 and pad it with white to a square, because png2mesh maps the
+  # image onto the unit square (ImageMagick, Lanczos filter).
+  INPUT_IMAGE=$(cd "$CASE_DIR" && realpath "$INPUT_IMAGE")
+  convert "$INPUT_IMAGE" -alpha off -filter Lanczos -resize "${IMAGE_SIZE}x${IMAGE_SIZE}" \
+    -gravity center -background white -extent "${IMAGE_SIZE}x${IMAGE_SIZE}" ${NAME}.png
 fi
 # Black-on-white map of all color boundaries; png2mesh refines at its black pixels.
 "$PARAVIEW_BIN/pvpython" $CASE_DIR/scripts/make_edge_map.py ${NAME}.png ${NAME}_edges.png \

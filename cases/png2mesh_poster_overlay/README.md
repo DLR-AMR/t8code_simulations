@@ -61,6 +61,13 @@ cmake . -DCASE_DIR=cases/png2mesh_poster_overlay -DON_TEAMSERVER=ON
 ```
 Omit `-DON_TEAMSERVER=ON` on other systems and provide the dependencies listed above yourself.
 
+To use an own poster image instead of the generated dummy poster, set `INPUT_IMAGE` (absolute path or relative to the case folder; any format ImageMagick reads, e.g. PNG, JPEG, WebP). Non-square images are padded with white to a square. Adjust `CROP` to the poster area in unit-square coordinates if needed:
+```bash
+INPUT_IMAGE=/path/to/my_poster.png CROP="0.15 0.85 0.0 1.0" \
+  cmake . -DCASE_DIR=cases/png2mesh_poster_overlay -DON_TEAMSERVER=ON
+```
+All other parameters at the top of `run.sh` (e.g. `MAXLEVEL`, `EDGE_THRESHOLD`, `NAME`) can be set the same way.
+
 ## Contact person:
 
 johannes.holke@dlr.de
